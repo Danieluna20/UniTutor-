@@ -89,3 +89,8 @@ export function shortName(fullName: string) {
 export function firstName(fullName: string) {
   return fullName.trim().split(/\s+/)[0] ?? fullName;
 }
+
+/** ¿La fecha ya pasó? */
+export function isPast(value: string | Date) {
+  return new Date(value).getTime() < Date.now();
+}
