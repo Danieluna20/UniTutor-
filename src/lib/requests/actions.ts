@@ -1,26 +1,13 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { dbErrorMessage, requireUser } from "@/lib/actions-common";
+import { sendInviteEmail, sendRequestAlertEmails } from "@/lib/email/notifications";
 import { fieldErrorsOf, type FormState } from "@/lib/forms/form-state";
 import { fromBogotaInputs } from "@/lib/format";
-import { createClient } from "@/lib/supabase/server";
-import { requestInput, requestSchema } from "./validation";
-
-type DbError = { code?: string; message: string };
-
-/** Los triggers y funciones de la base lanzan mensajes en español (código P0001). */
-function dbErrorMessage(error: DbError) {
-  if (error.code === "P0001") return error.message;
-  if (error.code === "23514") return "Algún dato no cumple las reglas. Revisa el formulario.";
-  return "No pudimos guardar los cambios. Revisa tu conexión e inténtalo de nuevo.";
-}
-
-async function requireUser() {
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  if (!data?.claims) redirect("/login");
-  return { supabase, userId: data.claims.sub, email: String(data.claims.email ?? "").toLowerCase() };
-}
+import { requestOrigin } from "@/lib/request-origin";
+import { inviteEmail, requestInput, requestSchema } from "./validation";
 
 export async function createRequest(_prev: FormState, formData: FormData): Promise<FormState> {
   const input = requestInput(formData);
@@ -59,12 +46,22 @@ export async function createRequest(_prev: FormState, formData: FormData): Promi
     .single();
   if (error) return { status: "error", message: dbErrorMessage(error), values };
 
-  // El trigger de la base ya generó las alertas a los tutores. Ahora los amigos.
+  // El trigger de la base ya creó las alertas en la app. Ahora los amigos.
   let failed = 0;
+  const withoutAccount: string[] = [];
   for (const invite of data.invites) {
-    const { error: inviteError } = await supabase.rpc("invite_participant", { p_request_id: request.id, p_email: invite });
+    const { data: rows, error: inviteError } = await supabase.rpc("invite_participant", { p_request_id: request.id, p_email: invite });
     if (inviteError) failed++;
+    else if (rows?.[0] && !rows[0].is_registered) withoutAccount.push(invite);
   }
+
+  // Correos después de responder, para no hacer esperar a la persona.
+  const origin = await requestOrigin();
+  const { data: me } = await supabase.from("profiles").select("full_name").eq("id", userId).single();
+  after(async () => {
+    await sendRequestAlertEmails(request.id, origin);
+    for (const friend of withoutAccount) await sendInviteEmail(friend, me?.full_name ?? "Un compañero", data.subject_text, origin);
+  });
 
   redirect(`/solicitudes/${request.id}?publicada=1${failed ? `&fallidas=${failed}` : ""}`);
 }
@@ -81,4 +78,35 @@ export async function respondInvitation(requestId: string, participantId: string
   const { error } = await supabase.rpc("respond_invitation", { p_participant_id: participantId, p_accept: accept });
   if (error) return { status: "error", message: dbErrorMessage(error) };
   redirect(accept ? `/solicitudes/${requestId}` : "/inicio");
+}
+
+/** El estudiante elige la oferta de un tutor: nace la sesión confirmada. */
+export async function acceptOffer(offerId: string): Promise<FormState> {
+  const { supabase } = await requireUser();
+  const { data: sessionId, error } = await supabase.rpc("accept_offer", { p_offer_id: offerId });
+  if (error || !sessionId) return { status: "error", message: error ? dbErrorMessage(error) : "No se pudo confirmar." };
+  redirect(`/sesiones/${sessionId}?confirmada=1`);
+}
+
+/** Invitar a más amigos (desde la solicitud o la sesión confirmada). */
+export async function inviteFriend(requestId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = inviteEmail.safeParse(formData.get("email"));
+  const values = { email: String(formData.get("email") ?? "") };
+  if (!parsed.success) return { status: "error", fieldErrors: { email: parsed.error.issues[0]?.message }, values };
+
+  const { supabase, userId, email } = await requireUser();
+  if (parsed.data === email) return { status: "error", fieldErrors: { email: "No puedes invitarte a ti mismo." }, values };
+
+  const { data: rows, error } = await supabase.rpc("invite_participant", { p_request_id: requestId, p_email: parsed.data });
+  if (error) return { status: "error", fieldErrors: { email: dbErrorMessage(error) }, values };
+
+  if (rows?.[0] && !rows[0].is_registered) {
+    const origin = await requestOrigin();
+    const [{ data: me }, { data: request }] = await Promise.all([
+      supabase.from("profiles").select("full_name").eq("id", userId).single(),
+      supabase.from("requests").select("subject_text").eq("id", requestId).single(),
+    ]);
+    after(() => sendInviteEmail(parsed.data, me?.full_name ?? "Un compañero", request?.subject_text ?? "una asignatura", origin));
+  }
+  return { status: "success", message: "Invitación enviada." };
 }
