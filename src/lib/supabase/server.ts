@@ -1,6 +1,7 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import type { Database } from "./database.types";
 import { supabasePublicEnv } from "./env";
 
@@ -9,6 +10,9 @@ import { supabasePublicEnv } from "./env";
  * Actúa como el usuario de la sesión (respeta RLS). Crear uno por petición.
  */
 export async function createClient() {
+  // Supabase lee la hora (vencimiento del token): con Cache Components eso
+  // debe ocurrir en el momento de la petición, no al prerenderizar.
+  await connection();
   const cookieStore = await cookies();
   const { url, publishableKey } = supabasePublicEnv();
 
