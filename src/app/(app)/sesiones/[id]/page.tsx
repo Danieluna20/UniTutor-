@@ -162,7 +162,7 @@ function Counterpart({ detail }: { detail: SessionDetail }) {
   const contact = contacts.find((c) => c.user_id === person.id);
   const message = isTutor
     ? `Hola ${firstName(person.full_name)}, soy tu tutor de ${request.subject_text} en UniTutor. ¿Nos vemos el ${formatDay(session.scheduled_at).toLowerCase()} a las ${formatTime(session.scheduled_at)}${session.location ? ` en ${session.location}` : ""}?`
-    : `Hola ${firstName(person.full_name)}, te escribo por la tutoría de ${request.subject_text} (${request.topic}) en UniTutor, el ${formatDay(session.scheduled_at).toLowerCase()} a las ${formatTime(session.scheduled_at)}. ¿Dónde nos encontramos en la universidad?`;
+    : `Hola ${firstName(person.full_name)}, te escribo por la tutoría de ${request.subject_text} (${request.topic}) en UniTutor, el ${formatDay(session.scheduled_at).toLowerCase()} a las ${formatTime(session.scheduled_at)} ¿Dónde nos encontramos en la universidad?`;
 
   return (
     <Card>

@@ -14,7 +14,9 @@ export async function getMyProfile() {
 
   const { data: profile, error } = await supabase.rpc("get_my_profile");
   if (error) throw new Error(`No se pudo cargar tu perfil: ${error.message}`);
-  if (!profile?.id) redirect("/login");
+  // Token vigente pero sin cuenta: cerrar la sesión (si no, /login y /inicio
+  // se redirigen entre sí).
+  if (!profile?.id) redirect("/auth/salir");
   return profile;
 }
 
