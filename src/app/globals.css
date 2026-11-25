@@ -1,26 +1,78 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Tokens de diseño de UniTutor, tomados del prototipo (carpeta Diseño/).
+ * Se usan como utilidades de Tailwind: bg-brand, text-ink, rounded-card,
+ * shadow-card, px-gutter, etc. Detalle en docs/PLAN.md.
+ */
+@theme {
+  /* Marca */
+  --color-brand: #4f46e5;
+  --color-brand-strong: #4338ca;
+  --color-brand-soft: #eef2ff;
+  --color-brand-muted: #c7d2fe;
+
+  /* Estados */
+  --color-success: #059669;
+  --color-success-strong: #047857;
+  --color-success-soft: #ecfdf5;
+  --color-success-tint: #d1fae5;
+  --color-success-line: #a7f3d0;
+  --color-warning: #b45309;
+  --color-warning-dot: #f59e0b;
+  --color-warning-soft: #fffbeb;
+  --color-warning-line: #fde68a;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fef2f2;
+  --color-star: #fbbf24;
+  --color-whatsapp: #25d366;
+
+  /* Neutros */
+  --color-ink: #111827;
+  --color-ink-soft: #374151;
+  --color-muted: #6b7280;
+  --color-subtle: #9ca3af;
+  --color-line: #e5e7eb;
+  --color-canvas: #f9fafb;
+  --color-surface: #ffffff;
+  --color-field: #ececec;
+
+  /* Tipografía */
+  --text-2xs: 0.6875rem; /* 11 px: etiquetas, insignias, ayudas */
+  --text-2xs--line-height: 1rem;
+
+  /* Espaciado y medidas */
+  --spacing-gutter: 1.25rem; /* margen lateral de las pantallas (20 px) */
+
+  /* Radios */
+  --radius-card: 0.75rem; /* tarjetas */
+  --radius-control: 0.75rem; /* botones */
+  --radius-field: 0.5rem; /* campos de formulario */
+
+  /* Sombras */
+  --shadow-card: 0 1px 2px rgb(17 24 39 / 0.04), 0 1px 3px rgb(17 24 39 / 0.06);
+  --shadow-cta: 0 8px 20px -6px rgb(79 70 229 / 0.5);
+  --shadow-sheet: 0 -4px 16px rgb(17 24 39 / 0.06);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: light;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand;
+  }
 }
