@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>UniTutor · Ficha técnica</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  @page { size: Letter; margin: 0; }
+  :root {
+    --brand: #4f46e5; --brand-strong: #4338ca; --brand-soft: #eef2ff;
+    --ink: #111827; --ink-soft: #374151; --muted: #6b7280; --line: #e5e7eb;
+    --success: #047857; --canvas: #f9fafb;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--ink); font-size: 9.7pt; line-height: 1.4;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .page { padding: 0 14mm 10mm; }
+  header {
+    background: var(--brand); color: #fff;
+    padding: 9mm 14mm 7mm; display: flex; align-items: center; gap: 14px;
+  }
+  header img { width: 62px; height: auto; }
+  header h1 { margin: 0; font-size: 22pt; line-height: 1.1; letter-spacing: -0.01em; }
+  header p { margin: 3px 0 0; font-size: 10pt; opacity: 0.9; }
+  header .tag { margin-left: auto; text-align: right; font-size: 8.5pt; opacity: 0.9; }
+  header .tag strong { display: block; font-size: 10pt; opacity: 1; }
+  h2 {
+    margin: 12px 0 5px; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--brand); font-weight: 700;
+  }
+  p { margin: 0 0 6px; }
+  .purpose {
+    margin-top: 12px; padding: 8px 14px; background: var(--brand-soft);
+    border-left: 3px solid var(--brand); border-radius: 0 8px 8px 0; font-size: 10.5pt; color: var(--ink-soft);
+  }
+  .purpose strong { color: var(--ink); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  ul { margin: 0; padding-left: 16px; }
+  li { margin: 0 0 3px; }
+  li::marker { color: var(--brand); }
+  ol { margin: 0; padding-left: 18px; }
+  ol li::marker { color: var(--brand); font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.4pt; }
+  th, td { text-align: left; vertical-align: top; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+  th { width: 31%; color: var(--muted); font-weight: 600; }
+  tr:last-child th, tr:last-child td { border-bottom: 0; }
+  .box { border: 1px solid var(--line); border-radius: 8px; padding: 2px 4px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+  .pill { font-size: 8.4pt; padding: 2px 8px; border-radius: 999px; background: var(--canvas); border: 1px solid var(--line); color: var(--ink-soft); }
+  footer { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 8pt; color: var(--muted); display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+  <header>
+    <img src="../public/brand/logo.svg" alt="">
+    <div>
+      <h1>UniTutor</h1>
+      <p>Conecta, enseña y aprende.</p>
+    </div>
+    <div class="tag"><strong>Ficha técnica</strong>MVP · noviembre de 2026</div>
+  </header>
+
+  <div class="page">
+    <div class="purpose">
+      <strong>Propósito.</strong> UniTutor conecta a los estudiantes de la Universidad de Córdoba que necesitan ayuda en una
+      asignatura con compañeros de semestres superiores de su misma carrera, para recibir tutorías rápidas,
+      confiables y económicas dentro del campus.
+    </div>
+
+    <div class="cols">
+      <section>
+        <h2>Qué queremos alcanzar</h2>
+        <ul>
+          <li>Que un estudiante consiga tutor en minutos, sin depender de grupos ni intermediarios.</li>
+          <li>Que los tutores generen ingresos enseñando lo que dominan, con su propia tarifa.</li>
+          <li>Tutorías más accesibles: el costo se divide en partes iguales entre los amigos que se unan.</li>
+          <li>Fortalecer el aprendizaje entre pares y el rendimiento académico.</li>
+          <li>Confianza: solo correo institucional y datos personales protegidos.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Cómo funciona</h2>
+        <ol>
+          <li>Registro con correo institucional, carrera, semestre y rol.</li>
+          <li>El estudiante pide la tutoría: asignatura, tema, fecha y duración, e invita amigos.</li>
+          <li>Se alerta a los tutores de esa carrera con semestre mayor (en la app y por correo).</li>
+          <li>Cada tutor acepta fijando su tarifa por hora; el estudiante elige.</li>
+          <li>Sesión confirmada: lugar, hora, costo por persona y contacto por WhatsApp.</li>
+        </ol>
+      </section>
+    </div>
+
+    <h2>Ficha técnica</h2>
+    <div class="box">
+      <table>
+        <tr><th>Nombre</th><td>UniTutor</td></tr>
+        <tr><th>Tipo de producto</th><td>Aplicación web progresiva (PWA), instalable en celular y computador; diseño mobile-first</td></tr>
+        <tr><th>Usuarios</th><td>Estudiantes de la Universidad de Córdoba, con rol de estudiante, tutor o ambos</td></tr>
+        <tr><th>Programas</th><td>13 carreras, de Ingeniería de Sistemas a Ingeniería Agronómica</td></tr>
+        <tr><th>Frontend</th><td>Next.js 16 (React 19), TypeScript, Tailwind CSS v4</td></tr>
+        <tr><th>Backend y datos</th><td>Supabase: PostgreSQL con seguridad por filas (RLS), autenticación y tiempo real</td></tr>
+        <tr><th>Notificaciones</th><td>En la app en tiempo real y por correo electrónico (SMTP)</td></tr>
+        <tr><th>Comunicación</th><td>Botón opcional de WhatsApp con mensaje prellenado; sin chat propio</td></tr>
+        <tr><th>Seguridad</th><td>Registro solo con correo institucional, contraseñas seguras y teléfono visible solo para los integrantes de la sesión</td></tr>
+        <tr><th>Despliegue</th><td>Vercel (aplicación) y Supabase (base de datos en la nube)</td></tr>
+        <tr><th>Idioma y accesibilidad</th><td>Español; contraste AA, navegación con teclado y lectores de pantalla</td></tr>
+      </table>
+    </div>
+
+    <div class="cols">
+      <section>
+        <h2>Pantallas principales</h2>
+        <div class="pills">
+          <span class="pill">Bienvenida</span><span class="pill">Registro e inicio de sesión</span>
+          <span class="pill">Inicio del estudiante</span><span class="pill">Nueva solicitud</span>
+          <span class="pill">Estado de la solicitud</span><span class="pill">Modo tutor</span>
+          <span class="pill">Sesión confirmada</span><span class="pill">Mis tutorías</span>
+          <span class="pill">Notificaciones</span><span class="pill">Perfil</span>
+        </div>
+      </section>
+      <section>
+        <h2>Próximos pasos</h2>
+        <ul>
+          <li>Publicar en Vercel y activar el correo propio (SMTP).</li>
+          <li>Calificaciones de las tutorías.</li>
+          <li>Fuera del MVP: pagos en línea, notificaciones push y chat propio.</li>
+        </ul>
+      </section>
+    </div>
+
+    <footer>
+      <span>UniTutor · Universidad de Córdoba</span>
+      <span>Versión MVP</span>
+    </footer>
+  </div>
+</body>
+</html>
