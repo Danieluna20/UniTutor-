@@ -108,3 +108,19 @@ Correos: se envían por SMTP (Brevo, Resend o Gmail con contraseña de aplicaci�
 ## 7. Fuera del MVP
 
 Pagos reales, notificaciones push, chat propio, disponibilidad del tutor, verificación de tutores, panel de ingresos.
+
+## 8. Estado (25 de noviembre de 2026)
+
+Por la presentación, las fases 3 a 6 se hicieron de corrido.
+
+| Fase | Estado |
+|---|---|
+| 0. Base | Hecha |
+| 1. Datos | Hecha (migraciones aplicadas, seed, verificación de RLS) |
+| 2. Acceso | Hecha. Falta SMTP propio para que los registros reales reciban el correo |
+| 3. Estudiante | Hecha |
+| 4. Tutor y alertas | Hecha (alertas en la app y en tiempo real; correos listos, se envían cuando haya SMTP) |
+| 5. Sesión | Hecha (elegir tutor, lugar, WhatsApp, costo dividido, recordatorio, finalizar/cancelar, invitar más) |
+| 6. Perfil | Hecha (sin disponibilidad, fuera del MVP) |
+| 7. Calificaciones | No iniciada (opcional) |
+| 8. Cierre | README con guion de demo y pasos de Vercel. Falta desplegar y configurar SMTP |
