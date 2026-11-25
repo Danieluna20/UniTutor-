@@ -94,6 +94,17 @@ El esquema está en `supabase/migrations/`. Se trabaja directamente contra un pr
 
 Para cambiar la base de datos se crea un archivo nuevo en `supabase/migrations/` (nunca se edita uno ya aplicado) y se ejecutan `npm run db:push` y `npm run db:types`.
 
+### Configuración de Auth
+
+`supabase/config.toml` declara solo lo que la app necesita de Supabase Auth: las URL a las que vuelven los enlaces de los correos (localhost y la red local), la contraseña mínima y la confirmación de correo. Para aplicarla:
+
+```bash
+npx supabase config diff   # ver qué cambiaría
+npx supabase config push   # aplicar
+```
+
+Las plantillas de correo en español (`supabase/templates/`) quedan comentadas en `config.toml`: en el plan gratuito Supabase solo permite cambiarlas cuando hay un servidor de correo propio (SMTP). Además, sin SMTP propio Supabase solo envía correos a los miembros del equipo del proyecto, así que para registros reales hace falta configurarlo.
+
 Las cuentas de ejemplo comparten la contraseña `SEED_USER_PASSWORD` de `.env.local`. El script imprime la lista de cuentas y qué caso muestra cada una (estudiante con sesión confirmada, tutor con alertas, estados vacíos, etc.).
 
 ## Despliegue en Vercel

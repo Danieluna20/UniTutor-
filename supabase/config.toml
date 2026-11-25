@@ -28,10 +28,16 @@ password_requirements = "letters_digits"
 # Verifica que la persona es dueña del correo institucional.
 enable_confirmations = true
 
-[auth.email.template.confirmation]
-subject = "Confirma tu cuenta de UniTutor"
-content_path = "./supabase/templates/confirmacion.html"
-
-[auth.email.template.recovery]
-subject = "Crea una contraseña nueva en UniTutor"
-content_path = "./supabase/templates/recuperar-contrasena.html"
+# Plantillas en español. En el plan gratuito Supabase solo permite cambiarlas
+# con un servidor de correo propio (SMTP), así que se activan junto con él:
+# quitar los "#" de estas líneas y ejecutar `npx supabase config push`.
+# Mientras tanto se usan las plantillas por defecto, que la app también
+# entiende (/auth/confirm acepta el enlace con "code").
+#
+# [auth.email.template.confirmation]
+# subject = "Confirma tu cuenta de UniTutor"
+# content_path = "./supabase/templates/confirmacion.html"
+#
+# [auth.email.template.recovery]
+# subject = "Crea una contraseña nueva en UniTutor"
+# content_path = "./supabase/templates/recuperar-contrasena.html"
