@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { ModeSwitch } from "@/components/home/mode-switch";
 import { AppHeader } from "@/components/layout/app-header";
 import { AppShell } from "@/components/layout/app-shell";
+import { LiveRefresh } from "@/components/live-refresh";
 import { RequestCard } from "@/components/requests/request-card";
 import { SessionCard } from "@/components/requests/session-card";
 import { ButtonLink } from "@/components/ui/button";
@@ -42,6 +43,7 @@ async function StudentHome() {
 
   return (
     <>
+      <LiveRefresh channel={`inicio-${profile.id}`} watch={[{ table: "notifications", filter: `user_id=eq.${profile.id}` }]} />
       <AppHeader
         title={`Hola, ${firstName(profile.full_name)}`}
         subtitle={`${careerName(profile.career_id)} · ${profile.semester}° sem.`}
@@ -127,7 +129,7 @@ async function StudentHome() {
                 home.upcomingSessions.map((session) => (
                   <SessionCard
                     key={session.id}
-                    requestId={session.request.id}
+                    sessionId={session.id}
                     tutorName={session.tutor?.full_name ?? "Tutor"}
                     tutorCompleted={session.tutorCompleted}
                     subject={session.request.subject_text}

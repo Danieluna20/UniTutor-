@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { TopBar } from "@/components/layout/top-bar";
 import { InlineAlert } from "@/components/ui/alert";
+import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, InfoTile, Overline } from "@/components/ui/card";
@@ -14,7 +15,8 @@ import { cn } from "@/lib/cn";
 import { sessionCost } from "@/lib/cost";
 import { getRequestDetail, type RequestDetail } from "@/lib/data/student";
 import { durationLong, firstName, formatCOP, formatDayTime, shortName } from "@/lib/format";
-import { CancelRequestButton, InvitationResponse } from "./request-actions";
+import { CancelRequestButton, ChooseTutorButton, InvitationResponse } from "./request-actions";
+import { LiveRefresh } from "@/components/live-refresh";
 
 export const metadata: Metadata = {
   title: "Estado de solicitud",
@@ -48,6 +50,14 @@ async function Detail({ params, searchParams }: PageProps<"/solicitudes/[id]">) 
 
   return (
     <div className="space-y-5">
+      <LiveRefresh
+        channel={`solicitud-${request.id}`}
+        watch={[
+          { table: "offers", filter: `request_id=eq.${request.id}` },
+          { table: "requests", filter: `id=eq.${request.id}` },
+          { table: "session_participants", filter: `request_id=eq.${request.id}` },
+        ]}
+      />
       {justPublished ? (
         <div className="flex flex-col items-center text-center">
           <div className="grid size-20 place-items-center rounded-full bg-success-tint text-success ring-8 ring-success-soft">
@@ -70,6 +80,14 @@ async function Detail({ params, searchParams }: PageProps<"/solicitudes/[id]">) 
 
       <StatusBox detail={detail} />
 
+      {request.session && request.session.status !== "cancelada" ? (
+        <ButtonLink href={`/sesiones/${request.session.id}`} variant="soft" block>
+          Ver la sesión
+        </ButtonLink>
+      ) : null}
+
+      {request.status === "abierta" && detail.offers.length > 0 ? <Offers detail={detail} /> : null}
+
       {invitationPending ? (
         <Card className="border-brand-muted bg-brand-soft">
           <p className="text-sm font-semibold text-ink">¿Te unes a esta tutoría?</p>
@@ -91,6 +109,72 @@ async function Detail({ params, searchParams }: PageProps<"/solicitudes/[id]">) 
         {isOrganizer && request.status === "abierta" ? <CancelRequestButton requestId={request.id} /> : null}
       </div>
     </div>
+  );
+}
+
+function Offers({ detail }: { detail: RequestDetail }) {
+  const { request, offers, isOrganizer } = detail;
+  return (
+    <section aria-labelledby="ofertas" className="space-y-3">
+      <h2 id="ofertas" className="text-[0.9375rem] font-bold text-ink">
+        {offers.length === 1 ? "1 tutor aceptó tu solicitud" : `${offers.length} tutores aceptaron tu solicitud`}
+      </h2>
+      {offers.map((offer) => {
+        const { total, perPerson } = sessionCost(offer.hourlyRate, request.duration_minutes, request.participant_count);
+        const name = shortName(offer.tutor.full_name);
+        return (
+          <Card key={offer.id} as="article">
+            <div className="flex items-start gap-3">
+              <Avatar name={offer.tutor.full_name} size="lg" shape="rounded" tone="solid" />
+              <div className="min-w-0 flex-1">
+                <h3 className="text-base font-bold text-ink">{name}</h3>
+                <p className="text-2xs text-muted">
+                  {careerName(offer.tutor.career_id)} · {offer.tutor.semester}° semestre
+                </p>
+                <p className="text-2xs font-semibold text-success-strong">
+                  {offer.completed === 1 ? "1 tutoría completada" : `${offer.completed} tutorías completadas`}
+                </p>
+              </div>
+            </div>
+            {offer.subjects.length > 0 ? (
+              <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Asignaturas que domina">
+                {offer.subjects.map((subject) => (
+                  <li key={subject}>
+                    <Badge tone="brand">{subject}</Badge>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <div className="mt-3 flex items-center justify-between gap-3 rounded-field border border-brand-muted/60 bg-brand-soft px-3 py-2.5">
+              <div>
+                <p className="text-2xs text-muted">Tarifa del tutor</p>
+                <p className="text-lg font-bold text-brand">
+                  {formatCOP(offer.hourlyRate)}
+                  <span className="text-xs font-medium">/h</span>
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-2xs text-muted">
+                  {request.participant_count > 1 ? `Dividido entre ${request.participant_count}` : `Total (${durationLong(request.duration_minutes)})`}
+                </p>
+                <p className="mt-0.5 rounded-field border border-line bg-surface px-2 py-1 text-xs font-bold text-ink">
+                  {request.participant_count > 1 ? `${formatCOP(perPerson)} c/u` : formatCOP(total)}
+                </p>
+              </div>
+            </div>
+            {isOrganizer ? (
+              <div className="mt-3">
+                <ChooseTutorButton
+                  offerId={offer.id}
+                  tutorName={name}
+                  summary={`Tarifa ${formatCOP(offer.hourlyRate)}/h · total ${formatCOP(total)}${request.participant_count > 1 ? ` (${formatCOP(perPerson)} por persona)` : ""}.`}
+                />
+              </div>
+            ) : null}
+          </Card>
+        );
+      })}
+    </section>
   );
 }
 
@@ -145,7 +229,7 @@ function StatusBox({ detail }: { detail: RequestDetail }) {
             : alertCount === 1
               ? "1 tutor notificado"
               : `${alertCount} tutores notificados`}
-          {pendingOffers > 0 ? " · Pronto podrás elegir tutor" : ""}
+          {pendingOffers > 0 ? " · Elige tu tutor abajo" : ""}
         </p>
       </div>
     </div>

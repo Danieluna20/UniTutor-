@@ -5,7 +5,22 @@ import { useState, useTransition } from "react";
 import { InlineAlert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { cancelRequest, respondInvitation } from "@/lib/requests/actions";
+import { acceptOffer, cancelRequest, respondInvitation } from "@/lib/requests/actions";
+
+export function ChooseTutorButton({ offerId, tutorName, summary }: { offerId: string; tutorName: string; summary: string }) {
+  return (
+    <ConfirmDialog
+      triggerLabel={`Elegir a ${tutorName}`}
+      triggerVariant="primary"
+      triggerClassName="w-full"
+      icon={<Check />}
+      title={`¿Confirmas a ${tutorName} como tutor?`}
+      description={`${summary} Las demás ofertas se cerrarán y podrán coordinar el lugar por WhatsApp.`}
+      confirmLabel="Confirmar"
+      action={() => acceptOffer(offerId)}
+    />
+  );
+}
 
 export function CancelRequestButton({ requestId }: { requestId: string }) {
   return (

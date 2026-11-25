@@ -4,7 +4,7 @@ import { InfoTile } from "@/components/ui/card";
 import { formatShortDayTime } from "@/lib/format";
 
 type SessionCardProps = {
-  requestId: string;
+  sessionId: string;
   tutorName: string;
   tutorCompleted: number;
   subject: string;
@@ -13,10 +13,10 @@ type SessionCardProps = {
 };
 
 /** Tarjeta de "Próximas sesiones" (Inicio del estudiante). */
-export function SessionCard({ requestId, tutorName, tutorCompleted, subject, scheduledAt, location }: SessionCardProps) {
+export function SessionCard({ sessionId, tutorName, tutorCompleted, subject, scheduledAt, location }: SessionCardProps) {
   return (
     <Link
-      href={`/solicitudes/${requestId}`}
+      href={`/sesiones/${sessionId}`}
       className="block rounded-card border border-line bg-surface p-4 shadow-card transition-colors hover:border-brand-muted"
     >
       <div className="flex items-center gap-3">

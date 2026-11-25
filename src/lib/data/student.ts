@@ -152,7 +152,7 @@ export async function getMyTutorias(profile: MyProfile) {
 
     items.push({
       key: `p-${row.id}`,
-      href: `/solicitudes/${request.id}`,
+      href: session && session.status !== "cancelada" ? `/sesiones/${session.id}` : `/solicitudes/${request.id}`,
       subject: request.subject_text,
       topic: request.topic,
       scheduledAt: session?.scheduled_at ?? request.scheduled_at,
@@ -171,7 +171,7 @@ export async function getMyTutorias(profile: MyProfile) {
     if (!session.request) continue;
     items.push({
       key: `t-${session.id}`,
-      href: `/solicitudes/${session.request.id}`,
+      href: `/sesiones/${session.id}`,
       subject: session.request.subject_text,
       topic: session.request.topic,
       scheduledAt: session.scheduled_at,
@@ -208,7 +208,7 @@ export async function getRequestDetail(requestId: string, profileId: string) {
       .select(
         `id, student_id, career_id, subject_text, topic, description, scheduled_at, duration_minutes,
          participant_count, status, created_at,
-         offers ( id, status ),
+         offers ( id, status, hourly_rate, created_at, tutor:profiles!offers_tutor_id_fkey ( id, full_name, career_id, semester ) ),
          session:sessions!sessions_request_id_fkey (
            id, status, location, hourly_rate, total_cost,
            tutor:profiles!sessions_tutor_id_fkey ( full_name )
@@ -230,13 +230,29 @@ export async function getRequestDetail(requestId: string, profileId: string) {
   // Esta vista es para el lado estudiante; los tutores tienen la suya (Fase 4).
   if (!me) return null;
 
+  const offers = request.data.offers.filter((offer) => offer.status === "pendiente" && offer.tutor);
+  const tutorIds = offers.map((offer) => offer.tutor!.id);
+  const [stats, subjects] = await Promise.all([
+    tutorStats(tutorIds),
+    tutorIds.length ? supabase.from("tutor_subjects").select("tutor_id, name").in("tutor_id", tutorIds) : Promise.resolve({ data: [] }),
+  ]);
+
   return {
     request: request.data,
     participants: participants.data ?? [],
     me,
     isOrganizer: request.data.student_id === profileId,
     alertCount: alerts.data ?? 0,
-    pendingOffers: request.data.offers.filter((offer) => offer.status === "pendiente").length,
+    pendingOffers: offers.length,
+    offers: offers
+      .map((offer) => ({
+        id: offer.id,
+        hourlyRate: offer.hourly_rate,
+        tutor: offer.tutor!,
+        completed: stats.get(offer.tutor!.id) ?? 0,
+        subjects: (subjects.data ?? []).filter((s) => s.tutor_id === offer.tutor!.id).map((s) => s.name),
+      }))
+      .sort((a, b) => a.hourlyRate - b.hourlyRate),
   };
 }
 
