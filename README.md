@@ -90,6 +90,9 @@ El esquema está en `supabase/migrations/`. Se trabaja directamente contra un pr
 | `npm run db:types` | Regenera `src/lib/supabase/database.types.ts` desde la base |
 | `npm run seed` | Borra y vuelve a crear las cuentas y datos de ejemplo (`@unitutor.test`) |
 | `npm run seed:clean` | Borra los datos de ejemplo y deshabilita el dominio de prueba. Úsalo antes de abrir la app a usuarios reales |
+| `npm run verify:rls` | Comprueba, con las cuentas de ejemplo, que cada usuario solo vea lo que le corresponde (solo lee) |
+
+Para cambiar la base de datos se crea un archivo nuevo en `supabase/migrations/` (nunca se edita uno ya aplicado) y se ejecutan `npm run db:push` y `npm run db:types`.
 
 Las cuentas de ejemplo comparten la contraseña `SEED_USER_PASSWORD` de `.env.local`. El script imprime la lista de cuentas y qué caso muestra cada una (estudiante con sesión confirmada, tutor con alertas, estados vacíos, etc.).
 

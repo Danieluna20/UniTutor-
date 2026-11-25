@@ -14,7 +14,8 @@
     "db:push": "supabase db push --remote --yes",
     "db:types": "supabase gen types --remote --lang typescript --schema public > src/lib/supabase/database.types.ts",
     "seed": "tsx scripts/seed.ts",
-    "seed:clean": "tsx scripts/seed.ts --clean"
+    "seed:clean": "tsx scripts/seed.ts --clean",
+    "verify:rls": "tsx scripts/verify-rls.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
