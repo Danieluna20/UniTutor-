@@ -2,7 +2,12 @@
 
 import { useState, type FormEvent } from "react";
 import type { ZodType } from "zod";
-import { fieldErrorsOf, type FieldErrors, type FormState } from "./validation";
+import { fieldErrorsOf, type FieldErrors, type FormState } from "./form-state";
+
+/** Convierte el formulario en el objeto que valida el esquema. */
+export type FormInput = (data: FormData) => Record<string, unknown>;
+
+const defaultInput: FormInput = (data) => Object.fromEntries(data);
 
 /**
  * Validación en el navegador con el mismo esquema que usa el servidor:
@@ -10,7 +15,7 @@ import { fieldErrorsOf, type FieldErrors, type FormState } from "./validation";
  * al primer campo inválido. Los errores del servidor se muestran hasta que
  * la persona vuelve a editar ese campo.
  */
-export function useFieldErrors(schema: ZodType, state: FormState) {
+export function useFieldErrors(schema: ZodType, state: FormState, toInput: FormInput = defaultInput) {
   const [client, setClient] = useState<FieldErrors>({});
   const [edited, setEdited] = useState<{ source: FormState; fields: string[] }>({ source: state, fields: [] });
   const editedFields = edited.source === state ? edited.fields : [];
@@ -22,7 +27,7 @@ export function useFieldErrors(schema: ZodType, state: FormState) {
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     const form = event.currentTarget;
-    const result = schema.safeParse(Object.fromEntries(new FormData(form)));
+    const result = schema.safeParse(toInput(new FormData(form)));
     if (result.success) {
       setClient({});
       return;
@@ -31,12 +36,11 @@ export function useFieldErrors(schema: ZodType, state: FormState) {
     const errors = fieldErrorsOf(result.error);
     setClient(errors);
     const first = Object.keys(errors)[0];
-    if (first) form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+    if (first) form.querySelector<HTMLElement>(`[name="${first}"], [data-field="${first}"]`)?.focus();
   }
 
-  function onChange(event: FormEvent<HTMLFormElement>) {
-    const name = (event.target as HTMLInputElement).name;
-    if (!name) return;
+  /** Quita el error de un campo cuando la persona lo edita. */
+  function clearError(name: string) {
     setClient((current) => {
       if (!(name in current)) return current;
       const next = { ...current };
@@ -49,5 +53,11 @@ export function useFieldErrors(schema: ZodType, state: FormState) {
     });
   }
 
-  return { errorFor, onSubmit, onChange };
+  function onChange(event: FormEvent<HTMLFormElement>) {
+    const target = event.target as HTMLInputElement;
+    const name = target.dataset.field ?? target.name;
+    if (name) clearError(name);
+  }
+
+  return { errorFor, onSubmit, onChange, clearError };
 }

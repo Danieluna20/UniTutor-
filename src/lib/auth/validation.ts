@@ -81,30 +81,7 @@ export const newPasswordSchema = z
     error: "Las contraseñas no coinciden.",
   });
 
-export type FieldErrors = Partial<Record<string, string>>;
-
-/** Primer mensaje de error de cada campo. */
-export function fieldErrorsOf(error: z.ZodError): FieldErrors {
-  const out: FieldErrors = {};
-  for (const issue of error.issues) {
-    const key = String(issue.path[0] ?? "form");
-    out[key] ??= issue.message;
-  }
-  return out;
-}
-
-/** Estado que devuelven las acciones de los formularios de acceso. */
-export type FormState = {
-  status: "idle" | "error" | "success";
-  message?: string;
-  /** Código de error de Supabase Auth, para mostrar acciones extra. */
-  code?: string;
-  fieldErrors?: FieldErrors;
-  /** Valores enviados (nunca contraseñas) para no vaciar el formulario. */
-  values?: Record<string, string>;
-};
-
-export const initialFormState: FormState = { status: "idle" };
+export { fieldErrorsOf, initialFormState, type FieldErrors, type FormState } from "@/lib/forms/form-state";
 
 /** Ruta interna segura para redirigir después de iniciar sesión. */
 export function safeNextPath(value: unknown) {

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { SelectField, TextField } from "@/components/ui/field";
 import { PasswordField } from "@/components/ui/password-field";
 import { signUp } from "@/lib/auth/actions";
-import { useFieldErrors } from "@/lib/auth/use-field-errors";
+import { useFieldErrors } from "@/lib/forms/use-field-errors";
 import { MAIN_EMAIL_DOMAIN, ROLES, SEMESTERS, initialFormState, registerSchema } from "@/lib/auth/validation";
 import { CAREERS } from "@/lib/careers";
 

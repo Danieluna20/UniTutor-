@@ -529,6 +529,7 @@ export type Database = {
         Args: { p_participant_id: string }
         Returns: undefined
       }
+      request_alert_count: { Args: { p_request_id: string }; Returns: number }
       respond_invitation: {
         Args: { p_accept: boolean; p_participant_id: string }
         Returns: undefined

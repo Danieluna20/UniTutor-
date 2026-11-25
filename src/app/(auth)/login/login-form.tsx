@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
 import { PasswordField } from "@/components/ui/password-field";
 import { signIn } from "@/lib/auth/actions";
-import { useFieldErrors } from "@/lib/auth/use-field-errors";
+import { useFieldErrors } from "@/lib/forms/use-field-errors";
 import { initialFormState, loginSchema } from "@/lib/auth/validation";
 
 export function LoginForm() {

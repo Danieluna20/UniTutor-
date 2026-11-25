@@ -6,7 +6,7 @@ import { InlineAlert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
 import { resendConfirmation } from "@/lib/auth/actions";
-import { useFieldErrors } from "@/lib/auth/use-field-errors";
+import { useFieldErrors } from "@/lib/forms/use-field-errors";
 import { emailOnlySchema, initialFormState } from "@/lib/auth/validation";
 import { PENDING_EMAIL_KEY } from "../register-form";
 

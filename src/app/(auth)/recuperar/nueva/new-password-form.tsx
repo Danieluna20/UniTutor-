@@ -6,7 +6,7 @@ import { InlineAlert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { PasswordField } from "@/components/ui/password-field";
 import { updatePassword } from "@/lib/auth/actions";
-import { useFieldErrors } from "@/lib/auth/use-field-errors";
+import { useFieldErrors } from "@/lib/forms/use-field-errors";
 import { initialFormState, newPasswordSchema } from "@/lib/auth/validation";
 
 export function NewPasswordForm() {
