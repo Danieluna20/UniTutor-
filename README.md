@@ -66,9 +66,32 @@ supabase/migrations/   esquema de la base de datos
 docs/PLAN.md           plan del MVP
 ```
 
-## Base de datos
+## Base de datos (Supabase)
 
-El esquema está en `supabase/migrations/20261124000000_esquema_inicial.sql`. Los pasos para aplicarlo y cargar los datos de ejemplo se agregan en la Fase 1.
+El esquema está en `supabase/migrations/`. Se trabaja directamente contra un proyecto de Supabase en la nube (no hace falta Docker).
+
+1. Crea un proyecto gratuito en [supabase.com](https://supabase.com) y guarda la contraseña de la base de datos.
+2. En *Project Settings → API Keys* copia la URL, la clave pública (*publishable*) y la clave secreta (*secret*) en `.env.local`.
+3. Conecta el CLI con tu cuenta y con el proyecto (una sola vez; ambos comandos son interactivos):
+   ```bash
+   npx supabase login
+   npx supabase link
+   ```
+4. Aplica las migraciones, genera los tipos de TypeScript y carga los datos de ejemplo:
+   ```bash
+   npm run db:push
+   npm run db:types
+   npm run seed
+   ```
+
+| Comando | Qué hace |
+|---|---|
+| `npm run db:push` | Aplica las migraciones pendientes al proyecto vinculado |
+| `npm run db:types` | Regenera `src/lib/supabase/database.types.ts` desde la base |
+| `npm run seed` | Borra y vuelve a crear las cuentas y datos de ejemplo (`@unitutor.test`) |
+| `npm run seed:clean` | Borra los datos de ejemplo y deshabilita el dominio de prueba. Úsalo antes de abrir la app a usuarios reales |
+
+Las cuentas de ejemplo comparten la contraseña `SEED_USER_PASSWORD` de `.env.local`. El script imprime la lista de cuentas y qué caso muestra cada una (estudiante con sesión confirmada, tutor con alertas, estados vacíos, etc.).
 
 ## Despliegue en Vercel
 
