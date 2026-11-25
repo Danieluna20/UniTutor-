@@ -13,6 +13,7 @@
  */
 import { loadEnvConfig } from "@next/env";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "../src/lib/supabase/database.types";
 
 loadEnvConfig(process.cwd());
 
@@ -33,10 +34,9 @@ const publishableKey = env("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");
 const secretKey = env("SUPABASE_SECRET_KEY");
 const password = CLEAN_ONLY ? "" : env("SEED_USER_PASSWORD");
 
-// Se tipará con los tipos generados de la base (npm run db:types).
-type Client = SupabaseClient;
+type Client = SupabaseClient<Database>;
 const clientOptions = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
-const admin: Client = createClient(url, secretKey, clientOptions);
+const admin: Client = createClient<Database>(url, secretKey, clientOptions);
 
 // Datos de la rama exitosa de una respuesta de Supabase ({ data, error: null }).
 type Ok<R> = Extract<R, { error: null }> extends { data: infer D } ? D : never;
@@ -56,7 +56,7 @@ function bogota(daysFromToday: number, hour: number, minute = 0) {
 }
 
 // --- Usuarios -----------------------------------------------------------
-type Role = "estudiante" | "tutor" | "ambos";
+type Role = Database["public"]["Enums"]["user_role"];
 type DemoUser = {
   key: string;
   name: string;
@@ -116,7 +116,7 @@ const ids = new Map<string, string>();
 async function as(key: string) {
   const existing = sessions.get(key);
   if (existing) return existing;
-  const client = createClient(url, publishableKey, clientOptions);
+  const client = createClient<Database>(url, publishableKey, clientOptions);
   check(`iniciar sesión como ${key}`, await client.auth.signInWithPassword({ email: emailOf(key), password }));
   sessions.set(key, client);
   return client;
