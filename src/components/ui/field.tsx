@@ -4,10 +4,11 @@ import { cn } from "@/lib/cn";
 
 /**
  * `app`: campos dentro de la app (fondo blanco, borde, etiqueta en mayúsculas).
- * `auth`: pantallas de acceso (relleno gris, sin borde, etiqueta normal que
- * hereda el color del fondo).
+ * `auth`: pantallas de acceso sobre fondo claro (relleno gris, sin borde).
+ * `brand`: pantallas de acceso sobre fondo índigo (etiqueta blanca y errores
+ * en ámbar, que sí contrastan con el índigo).
  */
-export type FieldTone = "app" | "auth";
+export type FieldTone = "app" | "auth" | "brand";
 
 type FieldFrameProps = {
   id: string;
@@ -22,7 +23,8 @@ type FieldFrameProps = {
 };
 
 export function fieldIds(id: string, hint?: ReactNode, error?: string) {
-  const hintId = hint ? `${id}-ayuda` : undefined;
+  // Con error visible, la ayuda se oculta para no repetir información.
+  const hintId = hint && !error ? `${id}-ayuda` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
   return { hintId, errorId, describedBy };
@@ -35,24 +37,24 @@ export function FieldFrame({ id, label, hint, error, tone = "app", aside, classN
       <div className="flex items-baseline justify-between gap-3">
         <label
           htmlFor={id}
-          className={
-            tone === "app"
-              ? "text-2xs font-bold tracking-wide text-muted uppercase"
-              : "text-xs font-medium"
-          }
+          className={cn(
+            tone === "app" && "text-2xs font-bold tracking-wide text-muted uppercase",
+            tone === "auth" && "text-xs font-medium text-ink",
+            tone === "brand" && "text-xs font-medium text-white",
+          )}
         >
           {label}
         </label>
-        {aside ? <span className="text-2xs text-muted">{aside}</span> : null}
+        {aside ? <span className={cn("text-2xs", tone === "brand" ? "text-white/80" : "text-muted")}>{aside}</span> : null}
       </div>
       {children}
-      {hint ? (
-        <p id={hintId} className={cn("text-2xs", tone === "app" ? "text-muted" : "opacity-80")}>
+      {hint && !error ? (
+        <p id={hintId} className={cn("text-2xs", tone === "brand" ? "text-white/80" : "text-muted")}>
           {hint}
         </p>
       ) : null}
       {error ? (
-        <p id={errorId} className="text-2xs font-medium text-danger">
+        <p id={errorId} className={cn("text-2xs font-semibold", tone === "brand" ? "text-warning-line" : "text-danger")}>
           {error}
         </p>
       ) : null}
@@ -66,8 +68,11 @@ export function controlClasses(tone: FieldTone = "app", invalid = false) {
     "disabled:cursor-not-allowed disabled:opacity-60",
     tone === "app"
       ? "h-11 rounded-field border border-line bg-surface px-3 focus:border-brand focus:ring-3 focus:ring-brand/15"
-      : "h-12 rounded-field border border-transparent bg-field px-4 focus:border-brand focus:bg-white focus:ring-3 focus:ring-white/30",
-    invalid && "border-danger focus:border-danger focus:ring-danger/15",
+      : "h-14 rounded-field border-2 border-transparent bg-field px-4 focus:bg-white",
+    tone === "auth" && "focus:border-brand focus:ring-3 focus:ring-brand/15",
+    tone === "brand" && "focus:border-white focus:ring-3 focus:ring-white/40",
+    invalid && tone !== "brand" && "border-danger focus:border-danger focus:ring-danger/15",
+    invalid && tone === "brand" && "border-warning-line focus:border-warning-line",
   );
 }
 
@@ -128,7 +133,12 @@ export function SelectField({
           name={name}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className={cn(controlClasses(tone, Boolean(error)), "appearance-none pr-10")}
+          className={cn(
+            controlClasses(tone, Boolean(error)),
+            "appearance-none pr-10",
+            // Mientras no se elige nada, el texto se ve como marcador.
+            "[&:has(option[value='']:checked)]:text-subtle",
+          )}
           {...props}
         >
           {placeholder ? (
